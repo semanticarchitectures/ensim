@@ -1,0 +1,35 @@
+# # /ensim/
+#
+# Persistent IRIs for the org-doctrine vocabulary of ENSIM, an enterprise
+# simulation framework built from public USAF doctrine (AKS ADR 0016).
+# Source: https://github.com/semanticarchitectures/ensim
+#
+# https://w3id.org/ensim/                  the vocabulary
+# https://w3id.org/ensim/<Term>            one class or property, e.g. Role
+# https://w3id.org/ensim/ensim.ttl         Turtle, explicitly
+# https://w3id.org/ensim/context.jsonld    the JSON-LD 1.1 context
+#
+# Browsers (Accept: text/html) get the HTML page, at the term's anchor. Every
+# other client gets Turtle. Documents are hosted on GitHub Pages.
+#
+# ## Contact
+# This space is administered by:
+#
+# Kevin G. Kelly
+# kevin.g.kelly@semanticarchitectures.com
+# GitHub username: semanticarchitectures
+
+RewriteEngine on
+
+# The files themselves
+RewriteRule ^(ensim\.ttl|context\.jsonld)$ https://semanticarchitectures.github.io/ensim/$1 [R=302,L]
+
+# One term: HTML at its anchor, otherwise the Turtle vocabulary
+RewriteCond %{HTTP_ACCEPT} text/html
+RewriteRule ^([A-Za-z][A-Za-z0-9]*)$ https://semanticarchitectures.github.io/ensim/#$1 [R=303,NE,L]
+RewriteRule ^([A-Za-z][A-Za-z0-9]*)$ https://semanticarchitectures.github.io/ensim/ensim.ttl [R=303,L]
+
+# The vocabulary root
+RewriteCond %{HTTP_ACCEPT} text/html
+RewriteRule ^$ https://semanticarchitectures.github.io/ensim/ [R=303,L]
+RewriteRule ^$ https://semanticarchitectures.github.io/ensim/ensim.ttl [R=303,L]
