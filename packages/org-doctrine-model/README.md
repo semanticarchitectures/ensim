@@ -42,3 +42,19 @@ This checks every record in `data/` against its schema using ajv. Run it after a
 ```
 npm run generate-types
 ```
+
+## Published vocabulary (JSON-LD context and RDF terms)
+
+`jsonld/context.jsonld` and `jsonld/ensim.ttl` give every schema type and field name a persistent IRI
+under `https://w3id.org/ensim/` (for example `https://w3id.org/ensim/Role`), so other AKS components
+can refer to ENSIM's names without minting their own (AKS ADR 0016). Both are **generated** from
+`schema/` by `npm run generate-jsonld`; `npm run validate` fails if they are stale. They carry labels
+and descriptions only: JSON Schema stays the operational model (ARCHITECTURE.md Section 12), and
+mappings to BFO/CCO live with the consumer (AOC-DFO's `aoc-align`).
+
+To read a record as RDF, add `"@context": "https://w3id.org/ensim/context.jsonld"` and an `@type`.
+Record `id`s stay plain strings: record IRIs are not published.
+
+Publishing: `.github/workflows/pages.yml` builds the site (`scripts/build-site.mjs`) on changes to the
+schema or vocabulary; `docs/w3id/` holds the w3id.org redirect submitted for `https://w3id.org/ensim/`.
+

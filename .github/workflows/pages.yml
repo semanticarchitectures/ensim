@@ -1,0 +1,49 @@
+name: Pages
+
+# Publishes ENSIM's org-doctrine vocabulary, which https://w3id.org/ensim/ IRIs redirect to
+# (docs/w3id/.htaccess; AKS ADR 0016). One-time setup: Settings → Pages → Source: GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/org-doctrine-model/schema/**"
+      - "packages/org-doctrine-model/jsonld/**"
+      - "packages/org-doctrine-model/scripts/generate-jsonld.mjs"
+      - "packages/org-doctrine-model/scripts/build-site.mjs"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check the committed vocabulary matches the schema
+        run: node packages/org-doctrine-model/scripts/check-jsonld.mjs
+      - run: node packages/org-doctrine-model/scripts/build-site.mjs site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

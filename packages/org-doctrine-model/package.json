@@ -6,8 +6,9 @@
   "type": "module",
   "types": "./types/index.ts",
   "scripts": {
-    "validate": "node scripts/validate.mjs && node scripts/check-refs.mjs",
-    "generate-types": "node scripts/generate-types.mjs"
+    "validate": "node scripts/validate.mjs && node scripts/check-refs.mjs && node scripts/check-jsonld.mjs",
+    "generate-types": "node scripts/generate-types.mjs",
+    "generate-jsonld": "node scripts/generate-jsonld.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",
